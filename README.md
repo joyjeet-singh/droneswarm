@@ -4,6 +4,7 @@ Code for the paper of the same name by Joyjeet Singh. Drone-swarm policies are t
 point-mass simulator and flown in gym-pybullet-drones at 2 to 32 drones, to measure whether the loss
 on transfer grows with swarm size. Everything runs on an ordinary processor, no GPU needed.
 
+- **Paper:** https://arxiv.org/abs/2612.34739
 - **Trained policies, scores and flight recordings:** https://huggingface.co/Joyjeetsingh/droneswarm
   (copy the contents of its `policies/` folder, that is `runs/`, `runs_dw/` and the rest, next to this code
   to rescore or replot without retraining).

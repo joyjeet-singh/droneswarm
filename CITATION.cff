@@ -7,3 +7,15 @@ authors:
     orcid: "https://orcid.org/0009-0005-1512-7439"
 license: MIT
 repository-code: "https://github.com/joyjeet-singh/droneswarm"
+preferred-citation:
+  type: article
+  title: "Simulator-to-Simulator Gap of Learned Quadrotor Swarms"
+  authors:
+    - family-names: Singh
+      given-names: Joyjeet
+      orcid: "https://orcid.org/0009-0005-1512-7439"
+  year: 2026
+  month: 12
+  journal: "arXiv preprint arXiv:2612.34739"
+  doi: "10.48550/arXiv.2612.34739"
+  url: "https://arxiv.org/abs/2612.34739"
