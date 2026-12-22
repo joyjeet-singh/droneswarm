@@ -1,0 +1,122 @@
+{
+ "no_downwash": {
+  "30cm": {
+   "lower_z": 1.0005863904953003,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 1.0005863904953003,
+   "crashed": false
+  }
+ },
+ "capped_downwash": {
+  "30cm": {
+   "lower_z": 0.2121395766735077,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.08102273941040039,
+   "crashed": true
+  }
+ },
+ "measured_downwash": {
+  "30cm": {
+   "lower_z": 0.748587965965271,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.6034654974937439,
+   "crashed": false
+  }
+ },
+ "library_downwash": {
+  "30cm": {
+   "lower_z": 0.13834306597709656,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.013489901088178158,
+   "crashed": true
+  }
+ },
+ "dw_k020": {
+  "30cm": {
+   "lower_z": 0.6328584551811218,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.4649760127067566,
+   "crashed": false
+  }
+ },
+ "dw_k035": {
+  "30cm": {
+   "lower_z": 0.5055935978889465,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.2699172794818878,
+   "crashed": false
+  }
+ },
+ "dw_k060": {
+  "30cm": {
+   "lower_z": 0.35342884063720703,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.013488974422216415,
+   "crashed": true
+  }
+ },
+ "dw_k100": {
+  "30cm": {
+   "lower_z": 0.13834306597709656,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.013489901088178158,
+   "crashed": true
+  }
+ },
+ "fitted_downwash": {
+  "30cm": {
+   "lower_z": 0.748587965965271,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.6320035457611084,
+   "crashed": false
+  }
+ },
+ "lowthrust_no": {
+  "30cm": {
+   "lower_z": 1.0005863904953003,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 1.0005863904953003,
+   "crashed": false
+  }
+ },
+ "lowthrust_measured": {
+  "30cm": {
+   "lower_z": 0.748587965965271,
+   "crashed": false
+  },
+  "13cm": {
+   "lower_z": 0.4824308454990387,
+   "crashed": false
+  }
+ },
+ "lowthrust_library": {
+  "30cm": {
+   "lower_z": 0.013489609584212303,
+   "crashed": true
+  },
+  "13cm": {
+   "lower_z": 0.0134900426492095,
+   "crashed": true
+  }
+ }
+}

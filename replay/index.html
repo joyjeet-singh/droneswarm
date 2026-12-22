@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm flight replay</title>
+<meta name="claude:search" content="An interactive replay of recorded drone-swarm flights, shown side by side in a simple training simulator and in a detailed physics simulator. You pick a task and a version of the air push between drones, then play, pause or scrub through the flight and tap a drone to see its speed, height, push and distance to goal. It looks like a control-room readout with top and side views of the swarm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0b0c0d,#f2f4f5);--mute:light-dark(#4a5560,#9aa6b0);--grid:light-dark(#b9c2ca,#323a41);--red:#e8251a;--blue:light-dark(#1858c9,#5b9bff);--amber:light-dark(#b86e00,#f0a52a);--line:light-dark(#9aa6b0,#3a434b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:24px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px}
+header p{color:var(--mute);margin:10px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 8px}
+.bar .lab{font-size:13px;color:var(--mute);margin-right:4px}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#play{min-width:96px;font-weight:600}
+.time{display:flex;gap:12px;align-items:center;margin:4px 0 14px}
+.time input{flex:1;accent-color:var(--red);min-height:44px}
+.time output{font-variant-numeric:tabular-nums;min-width:7ch;font-weight:600}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.views{grid-template-columns:minmax(0,1fr)}}
+.view{background:var(--panel);border-radius:8px;padding:12px}
+.view h3{margin:0 0 2px;font:600 17px "Inter Tight",Inter,sans-serif}
+.view .sub{font-size:13px;color:var(--mute);margin:0 0 8px}
+canvas{display:block;width:100%;touch-action:manipulation}
+.top{aspect-ratio:1/1}.side{aspect-ratio:4/1;margin-top:6px}
+.read{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.read b{font-size:20px;font-family:"Inter Tight",Inter,sans-serif}
+.read .bad b{color:var(--red)}
+.story{font-size:14px;margin:8px 0 0;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:12px 0 0}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+section{margin-top:28px}
+.drone{background:var(--panel);border-radius:8px;padding:14px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart h4{margin:0 0 4px;font:500 14px Inter,sans-serif}
+.chart canvas{aspect-ratio:3/1;background:var(--bg);border-radius:4px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.parts div{border-top:3px solid var(--ink);padding-top:8px}
+.parts h3{margin:0 0 4px;font:600 17px "Inter Tight",Inter,sans-serif}
+.parts p{margin:0;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stats div{flex:1 1 150px;background:var(--panel);border-radius:8px;padding:10px 12px}
+.stats b{display:block;font:600 30px "Inter Tight",Inter,sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute);margin:28px 0 20px;max-width:80ch}
+#load{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Watch one swarm fly in both simulators</h1>
+<p>These are recorded flights of the trained swarms, 24 frames a second. The left view is the simple simulator they trained in; the right is the detailed physics simulator that stands in for real flight. Pick a task and a version of the air push between drones, then play or drag through the 8 seconds. Tap a drone to follow it.</p>
+</header>
+
+<p id="load">Loading the recorded flights…</p>
+
+<div id="app" hidden>
+<div class="bar" role="group" aria-label="Task"><span class="lab">Task</span><span id="tasks" style="display:contents"></span></div>
+<div class="bar" role="group" aria-label="Test simulator version"><span class="lab">Test simulator</span><span id="conds" style="display:contents"></span></div>
+<div class="time">
+<button id="play" type="button">Play</button>
+<select id="speed" aria-label="Playback speed"><option value="0.25">¼ speed</option><option value="0.5">½ speed</option><option value="1" selected>Real time</option><option value="2">2× speed</option></select>
+<input id="t" type="range" min="0" max="192" step="1" value="0" aria-label="Time in the flight">
+<output id="tl">0.0 s</output>
+</div>
+
+<div class="views">
+<div class="view"><h3>Training simulator</h3><p class="sub">Each drone follows its command after a short delay; drones and pillars can be flown through; no air push</p>
+<canvas class="top" id="topA" tabindex="0" aria-label="Top view, training simulator"></canvas>
+<canvas class="side" id="sideA" aria-label="Side view, training simulator"></canvas>
+<div class="read" id="readA"></div><p class="story" id="storyA"></p></div>
+<div class="view"><h3 id="hB">Test simulator</h3><p class="sub" id="subB"></p>
+<canvas class="top" id="topB" tabindex="0" aria-label="Top view, test simulator"></canvas>
+<canvas class="side" id="sideB" aria-label="Side view, test simulator"></canvas>
+<div class="read" id="readB"></div><p class="story" id="storyB"></p></div>
+</div>
+<div class="key">
+<span style="--c:var(--ink)">drone</span><span style="--c:var(--blue)">followed drone, with its 2 nearest neighbours</span><span style="--c:var(--red)">air push from above, or crashed (×)</span><span style="--c:var(--amber)">evader</span><span style="--c:var(--grid)">goal ring</span>
+</div>
+<p class="key">Top views look down from above; side views look from the side, with height up the page and the ground at the bottom. Arrows on the followed drone: solid is how it is moving, dashed is what it was told to do.</p>
+
+<section class="drone" aria-live="off">
+<h2 id="dh">Drone 1</h2>
+<div class="charts">
+<div class="chart"><h4>Speed, metres per second: told (dashed) and actual (solid)</h4><canvas id="cSpeed"></canvas></div>
+<div class="chart"><h4>Height, metres</h4><canvas id="cZ"></canvas></div>
+<div class="chart"><h4 id="hPush">Air push from drones above, in drone weights</h4><canvas id="cPush"></canvas></div>
+<div class="chart"><h4 id="hDist">Distance to goal, metres</h4><canvas id="cDist"></canvas></div>
+</div>
+<p class="key"><span style="--c:var(--mute)">training simulator</span><span style="--c:var(--blue)">test simulator</span></p>
+</section>
+
+<section>
+<h2>This policy over all 20 scoring layouts</h2>
+<div class="stats" id="stats"></div>
+<p class="key" id="statsNote"></p>
+</section>
+
+<section>
+<h2>How each part works</h2>
+<div class="parts">
+<div><h3>The policy</h3><p>One small network flies every drone. Each drone sees only its own goal, its speed, its last command and the position and speed of its 2 nearest neighbours, and it answers with a speed to fly at, 24 times a second.</p></div>
+<div><h3>Training simulator</h3><p>A drone follows its command after about 2 steps of delay, with the overshoot of one real simulated drone fitted to it. Drones and pillars do not collide; getting close only costs reward. There is no air push.</p></div>
+<div><h3>Test simulator</h3><p>gym-pybullet-drones with its Crazyflie model, 27 g and palm sized: full body physics 240 times a second, drag and ground effect. Its own controller turns each speed command into motor speeds 48 times a second. Drones and pillars are solid.</p></div>
+<div><h3>Air push (downwash)</h3><p>Propellers push air down on any drone below. None: switched off. Capped: limited to one drone weight from each drone above. Library: the formula as the library ships it, with no limit, so a close pass can push with hundreds of drone weights.</p></div>
+<div><h3>Crash</h3><p>In the test simulator a drone counts as crashed when it drops below 10 cm or tips past about 69 degrees. Its motors are then cut, so it falls, and a large push can throw it far out of view.</p></div>
+<div><h3>Tasks</h3><p>Circle swap: every drone flies to the opposite side. Formation: form a ring, then hold it as it glides 1.5 m. Obstacles: the swap past 3 pillars. Chase: one pursuer must get within 0.3 m of a scripted evader.</p></div>
+</div>
+</section>
+
+<footer id="foot"></footer>
+</div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const COND = {no_downwash: "No air push", capped_downwash: "Capped air push", library_downwash: "Library air push"};
+const SUB = {no_downwash: "Solid drones, full physics, air push switched off",
+  capped_downwash: "Solid drones, full physics, air push capped at one drone weight per drone above",
+  library_downwash: "Solid drones, full physics, the library's air push with no limit"};
+let D, si = 0, cond = "library_downwash", f = 0, playing = false, speed = 1, sel = 0, last = 0;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const S = () => D.scenarios[si];
+const fr = (k) => S().sims[k];
+const nF = () => fr("training").length;
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function load() {
+  const r = await fetch("flights.json");
+  const rd = r.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; $("load").textContent = `Loading the recorded flights… ${(got / 1e6).toFixed(1)} MB`; }
+  const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  D = JSON.parse(new TextDecoder().decode(all));
+  $("load").hidden = true; $("app").hidden = false;
+  buildTasks(); pick(0);
+}
+
+function buildTasks() {
+  $("tasks").innerHTML = D.scenarios.map((s, i) => `<button type="button" data-i="${i}">${esc(s.title)}</button>`).join("");
+  $("tasks").onclick = e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); };
+}
+
+function pick(i) {
+  si = i; f = 0;
+  document.querySelectorAll("#tasks button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.i === i));
+  const cs = Object.keys(S().sims).filter(k => k !== "training");
+  if (!cs.includes(cond)) cond = cs.at(-1);
+  $("conds").innerHTML = cs.map(k => `<button type="button" data-k="${k}">${COND[k]}</button>`).join("");
+  $("conds").onclick = e => { const b = e.target.closest("button"); if (b) setCond(b.dataset.k); };
+  $("t").max = nF() - 1;
+  bounds(); setCond(cond);
+}
+
+function setCond(k) {
+  cond = k;
+  document.querySelectorAll("#conds button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  $("hB").textContent = "Test simulator: " + COND[k].toLowerCase();
+  $("subB").textContent = SUB[k];
+  // follow the first drone that crashes here, else drone 1 (the pursuer in the chase)
+  const x = fr(k).at(-1).x; const c = x.findIndex(v => v);
+  sel = S().task === "chase" ? 0 : (c >= 0 ? c : 0);
+  stories(); stats(); draw();
+}
+
+let B;
+function bounds() {
+  const s = S(); let lo = [1e9, 1e9], hi = [-1e9, -1e9];
+  const add = q => { for (let d = 0; d < 2; d++) { lo[d] = Math.min(lo[d], q[d]); hi[d] = Math.max(hi[d], q[d]); } };
+  for (const fm of s.sims.training) { fm.p.forEach(add); fm.g.forEach(add); }
+  if (s.box) { add([-s.box, -s.box]); add([s.box, s.box]); }
+  const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2, half = Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2 + 0.35;
+  B = {cx, cy, half};
+}
+
+function setup(cv) {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  return [g, r.width, r.height];
+}
+
+function nearest(p, i) {
+  return p.map((q, j) => [j, Math.hypot(q[0] - p[i][0], q[1] - p[i][1], q[2] - p[i][2])]).filter(a => a[0] !== i).sort((a, b) => a[1] - b[1]).slice(0, 2).map(a => a[0]);
+}
+
+function drawTop(cv, key) {
+  const [g, W, H] = setup(cv); const s = S(); const frames = fr(key); const k = Math.min(Math.floor(f), frames.length - 1); const fm = frames[k];
+  const sc = W / (2 * B.half);
+  const X = x => (x - B.cx + B.half) * sc, Y = y => H - (y - B.cy + B.half) * sc;
+  const ink = css("--ink"), red = css("--red"), blue = css("--blue"), amber = css("--amber"), grid = css("--grid"), mute = css("--mute");
+  g.strokeStyle = grid; g.lineWidth = 1;
+  for (let m = Math.ceil((B.cx - B.half) * 2) / 2; m < B.cx + B.half; m += 0.5) { g.beginPath(); g.moveTo(X(m), 0); g.lineTo(X(m), H); g.stroke(); }
+  for (let m = Math.ceil((B.cy - B.half) * 2) / 2; m < B.cy + B.half; m += 0.5) { g.beginPath(); g.moveTo(0, Y(m)); g.lineTo(W, Y(m)); g.stroke(); }
+  g.fillStyle = mute; g.font = "12px Inter, sans-serif"; g.fillText("grid: 0.5 m", 6, H - 6);
+  if (s.box) { g.strokeStyle = mute; g.setLineDash([4, 4]); g.strokeRect(X(-s.box), Y(s.box), 2 * s.box * sc, 2 * s.box * sc); g.setLineDash([]); }
+  if (s.pillars) { g.fillStyle = mute; for (const q of s.pillars) { g.beginPath(); g.arc(X(q[0]), Y(q[1]), s.pillar_r * sc, 0, 7); g.fill(); } }
+  if (s.task !== "chase") { g.strokeStyle = grid; g.lineWidth = 2; for (const q of fm.g) { g.beginPath(); g.arc(X(q[0]), Y(q[1]), Math.max(4, 0.2 * sc), 0, 7); g.stroke(); } }
+  // trails: the last 2 seconds
+  g.lineWidth = 1.5;
+  for (let i = 0; i < s.n; i++) {
+    g.strokeStyle = i === sel ? blue : (s.task === "chase" && i === 1 ? amber : ink); g.globalAlpha = i === sel ? 0.6 : 0.22;
+    g.beginPath(); for (let t = Math.max(0, k - 48); t <= k; t++) { const q = frames[t].p[i]; t === Math.max(0, k - 48) ? g.moveTo(X(q[0]), Y(q[1])) : g.lineTo(X(q[0]), Y(q[1])); } g.stroke();
+  }
+  g.globalAlpha = 1;
+  const nb = nearest(fm.p, sel);
+  g.strokeStyle = blue; g.setLineDash([3, 3]); g.lineWidth = 1.5;
+  for (const j of nb) { g.beginPath(); g.moveTo(X(fm.p[sel][0]), Y(fm.p[sel][1])); g.lineTo(X(fm.p[j][0]), Y(fm.p[j][1])); g.stroke(); }
+  g.setLineDash([]);
+  if (s.task === "chase") { const q = fm.p[1]; g.strokeStyle = amber; g.globalAlpha = 0.5; g.beginPath(); g.arc(X(q[0]), Y(q[1]), s.catch * sc, 0, 7); g.stroke(); g.globalAlpha = 1; }
+  const order = [...fm.p.keys()].sort((a, b) => fm.p[a][2] - fm.p[b][2]);
+  const r0 = Math.max(4, 0.06 * sc);
+  for (const i of order) {
+    let x = X(fm.p[i][0]), y = Y(fm.p[i][1]); const out = x < 0 || x > W || y < 0 || y > H;
+    x = Math.min(W - 8, Math.max(8, x)); y = Math.min(H - 8, Math.max(8, y));
+    const push = fm.dw[i];
+    if (push > 0.05 && !fm.x[i]) { g.fillStyle = red; g.globalAlpha = 0.28; g.beginPath(); g.arc(x, y, r0 + 4 + 5 * Math.log2(1 + push), 0, 7); g.fill(); g.globalAlpha = 1; }
+    const col = i === sel ? blue : (s.task === "chase" && i === 1 ? amber : ink);
+    if (fm.x[i]) { g.strokeStyle = red; g.lineWidth = 3; g.beginPath(); g.moveTo(x - r0, y - r0); g.lineTo(x + r0, y + r0); g.moveTo(x + r0, y - r0); g.lineTo(x - r0, y + r0); g.stroke(); }
+    else { g.fillStyle = col; g.beginPath(); g.arc(x, y, r0, 0, 7); g.fill(); }
+    if (out) { g.fillStyle = red; g.font = "11px Inter, sans-serif"; g.fillText("off view", x + 6, y - 6); }
+    if (i === sel && !out) {
+      g.lineWidth = 2; g.strokeStyle = col;
+      const v = fm.v[i], c = fm.c[i];
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + v[0] * 0.4 * sc, y - v[1] * 0.4 * sc); g.stroke();
+      g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x, y); g.lineTo(x + c[0] * 0.4 * sc, y - c[1] * 0.4 * sc); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r0 + 4, 0, 7); g.stroke();
+    }
+    if (s.n <= 16 && sc > 30) { g.fillStyle = mute; g.font = "11px Inter, sans-serif"; g.fillText(String(i + 1), x + r0 + 2, y + r0 + 9); }
+  }
+  cv._map = {X, Y, sc, frames: frames, k};
+}
+
+function drawSide(cv, key) {
+  const [g, W, H] = setup(cv); const s = S(); const fm = fr(key)[Math.min(Math.floor(f), fr(key).length - 1)];
+  const sc = W / (2 * B.half), zmax = 2.0;
+  const X = x => (x - B.cx + B.half) * sc, Z = z => H - 4 - Math.max(0, z) / zmax * (H - 12);
+  const ink = css("--ink"), red = css("--red"), blue = css("--blue"), amber = css("--amber"), mute = css("--mute");
+  g.strokeStyle = mute; g.lineWidth = 2; g.beginPath(); g.moveTo(0, Z(0)); g.lineTo(W, Z(0)); g.stroke();
+  g.lineWidth = 1; g.globalAlpha = 0.4; g.beginPath(); g.moveTo(0, Z(1)); g.lineTo(W, Z(1)); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = mute; g.font = "11px Inter, sans-serif"; g.fillText("1 m", 4, Z(1) - 3); g.fillText("ground", 4, Z(0) - 3);
+  if (s.pillars) { g.fillStyle = mute; g.globalAlpha = 0.35; for (const q of s.pillars) g.fillRect(X(q[0]) - s.pillar_r * sc, 0, 2 * s.pillar_r * sc, H); g.globalAlpha = 1; }
+  for (let i = 0; i < s.n; i++) {
+    const x = Math.min(W - 6, Math.max(6, X(fm.p[i][0]))), y = Z(fm.p[i][2]);
+    const col = fm.x[i] ? red : i === sel ? blue : (s.task === "chase" && i === 1 ? amber : ink);
+    if (fm.dw[i] > 0.05 && !fm.x[i]) { g.fillStyle = red; g.globalAlpha = 0.28; g.beginPath(); g.arc(x, y, 6 + 4 * Math.log2(1 + fm.dw[i]), 0, 7); g.fill(); g.globalAlpha = 1; }
+    g.fillStyle = col; g.fillRect(x - 6, y - 2, 12, 4);
+  }
+}
+
+function readout(el, key) {
+  const s = S(), fm = fr(key)[Math.min(Math.floor(f), fr(key).length - 1)];
+  const crashed = fm.x.reduce((a, b) => a + b, 0);
+  let html;
+  if (s.task === "chase") {
+    const d = Math.hypot(...[0, 1, 2].map(j => fm.p[0][j] - fm.p[1][j]));
+    html = `<div><b>${d.toFixed(2)} m</b> pursuer to evader</div><div class="${crashed ? "bad" : ""}"><b>${crashed}</b> of 2 crashed</div>`;
+  } else {
+    const at = fm.p.filter((q, i) => !fm.x[i] && Math.hypot(...[0, 1, 2].map(j => q[j] - fm.g[i][j])) < 0.2).length;
+    const peak = Math.max(...fm.dw);
+    html = `<div><b>${at}</b> of ${s.n} at goal</div><div class="${crashed ? "bad" : ""}"><b>${crashed}</b> crashed</div>` + (key !== "training" && cond !== "no_downwash" ? `<div><b>${fmtPush(peak)}</b> strongest push now</div>` : "");
+  }
+  el.innerHTML = html;
+}
+const fmtPush = p => p < 0.05 ? "0" : p < 10 ? p.toFixed(1) + "×" : Math.round(p).toLocaleString("en-US") + "×";
+
+function story(key) {
+  const s = S(), frames = fr(key), end = frames.at(-1), n = s.n;
+  const crash = [];
+  for (let i = 0; i < n; i++) if (end.x[i]) crash.push([i + 1, frames.findIndex(q => q.x[i]) / D.hz]);
+  if (s.task === "chase") {
+    const d = frames.map(q => Math.hypot(...[0, 1, 2].map(j => q.p[0][j] - q.p[1][j])));
+    const t = d.findIndex(v => v < s.catch);
+    let txt = t >= 0 ? `The pursuer gets within ${s.catch} m at ${(t / D.hz).toFixed(1)} s.` : "The pursuer never gets within catching range.";
+    if (crash.length) txt += " " + crash.map(([i, t]) => `${i === 1 ? "The pursuer" : "The evader"} crashes at ${t.toFixed(1)} s.`).join(" ");
+    else txt += " Neither drone crashes.";
+    return txt;
+  }
+  const arrived = end.p.filter((q, i) => !end.x[i] && Math.hypot(...[0, 1, 2].map(j => q[j] - end.g[i][j])) < 0.2).length;
+  let txt = `By 8 s, ${arrived} of ${n} drones are at their goal`;
+  const list = a => a.length < 2 ? String(a[0]) : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+  const t0 = Math.min(...crash.map(c => c[1])), t1 = Math.max(...crash.map(c => c[1]));
+  if (!crash.length) txt += ", and none crashed.";
+  else txt += `; ${crash.length} crashed (drone${crash.length > 1 ? "s" : ""} ${list(crash.map(c => c[0]))}, ${t1 - t0 < 0.05 ? "at " + t0.toFixed(1) + " s" : "between " + t0.toFixed(1) + " and " + t1.toFixed(1) + " s"}).`;
+  if (key === "library_downwash" && crash.length && t0 < 0.25) txt += " The first crash comes in the first tenth of a second: the library's formula pushes hard on a drone that starts almost level with a slightly higher neighbour, which real air should not do.";
+  if (key !== "training" && cond !== "no_downwash") {
+    const peak = Math.max(...frames.flatMap(q => q.dw));
+    txt += ` Strongest push in the flight: ${fmtPush(peak)} a drone's weight.`;
+  }
+  return txt;
+}
+function stories() { $("storyA").textContent = story("training"); $("storyB").textContent = story(cond); }
+
+function stats() {
+  const s = S(), sm = s.summary; const keys = ["training", ...Object.keys(s.sims).filter(k => k !== "training")];
+  const word = s.task === "chase" ? "of flights succeeded" : "of drones succeeded";
+  $("stats").innerHTML = keys.map(k => `<div><b>${Math.round(100 * sm[k])}%</b><span>${k === "training" ? "Training simulator" : COND[k]}</span></div>`).join("");
+  $("statsNote").textContent = `Share ${word} over the 20 layouts this policy (seed 0) was scored on. The flight above is layout ${s.episode + 1}, picked because its crashes under the library's air push are within one drone of that average, so it is a typical flight rather than the worst or best.`;
+}
+
+function chart(cv, getter, opts = {}) {
+  const [g, W, H] = setup(cv);
+  const A = fr("training"), Bf = fr(cond); const n = Math.max(A.length, Bf.length);
+  const ya = A.map(q => getter(q, "training")), yb = Bf.map(q => getter(q, cond));
+  const vals = [...(opts.skipA ? [] : ya.flat()), ...yb.flat()].filter(v => isFinite(v));
+  let ymax = Math.max(opts.min || 0.1, ...vals); if (opts.cap) ymax = Math.min(ymax, opts.cap);
+  const X = t => 4 + t / (n - 1) * (W - 8), Y = v => H - 14 - Math.min(v, ymax) / ymax * (H - 24);
+  const mute = css("--mute"), blue = css("--blue"), grid = css("--grid");
+  g.strokeStyle = grid; g.lineWidth = 1; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(W, Y(0)); g.stroke();
+  g.fillStyle = mute; g.font = "11px Inter, sans-serif"; g.fillText(opts.fmt ? opts.fmt(ymax) : ymax.toFixed(1), 6, 11); g.fillText("0", 6, Y(0) - 3); g.fillText("8 s", W - 22, H - 2);
+  const line = (ys, col, dash, k) => { g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(dash ? [4, 3] : []); g.beginPath(); ys.forEach((v, t) => { const y = Y(Array.isArray(v) ? v[k] : v); t ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }); g.stroke(); g.setLineDash([]); };
+  const series = Array.isArray(ya[0]) ? ya[0].length : 1;
+  for (let k2 = 0; k2 < series; k2++) { if (!opts.skipA) line(ya, mute, k2 === 1, k2); line(yb, blue, k2 === 1, k2); }
+  g.strokeStyle = css("--red"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(f), 0); g.lineTo(X(f), H); g.stroke();
+  if (opts.cap && Math.max(...yb.flat()) > opts.cap) { g.fillStyle = css("--red"); g.fillText(`peak ${fmtPush(Math.max(...yb.flat()))}, off the scale`, 40, 11); }
+}
+
+function drawCharts() {
+  const s = S(), i = sel;
+  $("dh").textContent = s.task === "chase" ? "The pursuer (drone 1)" : `Drone ${i + 1}`;
+  const sp = v => Math.hypot(...v);
+  chart($("cSpeed"), q => [sp(q.v[i]), sp(q.c[i])], {min: 1});
+  chart($("cZ"), q => q.p[i][2], {min: 1.5, cap: 2.5});
+  $("hPush").textContent = cond === "no_downwash" ? "Air push from drones above: switched off in this version" : "Air push from drones above, in drone weights (test simulator only)";
+  chart($("cPush"), q => q.dw[i], {min: 1, cap: 10, skipA: true, fmt: v => v.toFixed(0) + "×"});
+  $("hDist").textContent = s.task === "chase" ? "Distance to the evader, metres" : "Distance to goal, metres";
+  chart($("cDist"), q => Math.hypot(...[0, 1, 2].map(j => q.p[i][j] - q.g[i][j])), {min: 1, cap: 3});
+}
+
+function draw() {
+  drawTop($("topA"), "training"); drawTop($("topB"), cond);
+  drawSide($("sideA"), "training"); drawSide($("sideB"), cond);
+  readout($("readA"), "training"); readout($("readB"), cond);
+  drawCharts();
+  $("t").value = Math.floor(f); $("tl").textContent = (Math.floor(f) / D.hz).toFixed(1) + " s";
+}
+
+function tick(ts) {
+  if (!playing) return;
+  const dt = last ? (ts - last) / 1000 : 0; last = ts;
+  f += dt * D.hz * speed;
+  if (f >= nF() - 1) { f = nF() - 1; playing = false; $("play").textContent = "Replay"; }
+  draw();
+  if (playing) requestAnimationFrame(tick);
+}
+
+$("play").onclick = () => {
+  if (playing) { playing = false; $("play").textContent = "Play"; return; }
+  if (f >= nF() - 1) f = 0;
+  playing = true; last = 0; $("play").textContent = "Pause"; requestAnimationFrame(tick);
+};
+$("speed").onchange = e => { speed = +e.target.value; };
+$("t").oninput = e => { f = +e.target.value; playing = false; $("play").textContent = "Play"; draw(); };
+for (const id of ["topA", "topB"]) {
+  $(id).addEventListener("click", e => {
+    const m = $(id)._map; if (!m) return; const r = $(id).getBoundingClientRect();
+    const fm = m.frames[m.k]; let best = -1, bd = 1e9;
+    fm.p.forEach((q, i) => { const d = Math.hypot(m.X(q[0]) - (e.clientX - r.left), m.Y(q[1]) - (e.clientY - r.top)); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0 && bd < 40) { sel = best; draw(); }
+  });
+  $(id).addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { sel = (sel + (e.key === "ArrowRight" ? 1 : S().n - 1)) % S().n; draw(); e.preventDefault(); }
+  });
+}
+document.addEventListener("keydown", e => { if (e.key === " " && e.target === document.body) { e.preventDefault(); $("play").click(); } });
+const ro = new ResizeObserver(() => D && draw()); ro.observe(document.body);
+const mq = new MutationObserver(() => D && draw()); mq.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+
+$("foot").textContent = "Recorded on 20 Dec 2026 in a cloud machine from the trained seed-0 policies of the swarm study; nothing here was flown on a real drone. Under the library's air push, single flights do not repeat exactly from run to run because crashes are chaotic, though the averages do. Tap a drone, or focus a top view and use the left and right arrow keys, to follow another one.";
+load().catch(err => { $("load").textContent = "The recorded flights could not be loaded: " + err.message; });
+}
+</script>
+</body>
+</html>

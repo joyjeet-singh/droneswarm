@@ -1,0 +1,11 @@
+# Pinned for a 2017 Intel Mac with Python 3.12. Every package here has a ready-made
+# macOS x86_64 (Intel) wheel on PyPI for Python 3.12, checked 17 Dec 2026.
+# PyTorch 2.2.2 is the last release built for Intel Macs, and it needs NumPy below 2.
+torch==2.2.2
+numpy==1.26.4
+scipy==1.13.1
+pillow==11.3.0
+gymnasium==1.0.0
+transforms3d==0.4.2
+matplotlib==3.9.4
+# pybullet is NOT listed: it has no Mac wheel and is compiled separately (see README step 4).

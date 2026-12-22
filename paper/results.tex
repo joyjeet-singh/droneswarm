@@ -1,0 +1,55 @@
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/downwash_profile.pdf}
+\caption{Downward push on a drone directly below another, in weights of our 27\,g drone, for the downwash versions with a nonzero push. Dot: Shi et al.~\cite{shi2020neuralswarm}, 9\,g on a 34\,g Crazyflie at 30\,cm (our measured version applies the same 9\,g-force to the lighter drone, so it sits slightly above the dot). Square: Kiran et al.~\cite{kiran2025downwash}, a 35\% thrust loss stacked 13\,cm apart. Dotted grey: the thrust our model drone has to spare above hovering.}
+\label{fig:profile}
+\end{figure}
+
+\input{tables/size.tex}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{figures/gap_vs_size.pdf}
+\caption{Success gap against swarm size for each downwash version (line: mean over seeds; band: 95\% bootstrap interval; dots: single seeds). Left, plain training, 5 seeds per size; right, domain randomisation, 5 seeds.}
+\label{fig:size}
+\end{figure*}
+
+\subsection{The gap grows with size only under the shipped downwash}
+\label{sec:size}
+Table~\ref{tab:size} and Fig.~\ref{fig:size} give the main comparison. With the measured downwash, the success gap stays within \MaxAbsPlainMea\ points of zero at every size from 2 to 16 drones (the widest interval reaches $-$\WorstLowPlainMea), and its straight-line slope is \SlopePlainMeaHigh\ points per extra drone, no larger than with no downwash at all (\SlopePlainNoHigh). Under the shipped formula the gap grows by \SlopePlainLibLowAbs\ points per extra drone between 2 and 8 drones (the five seeds range from \SlopePlainLibLowRange), from \GapPlainLibII\ at 2 drones to \GapPlainLibVIII\ at 8, and then levels off: its slope from 8 to 16 drones is \PwLibHigh\ points per drone [\PwLibHighCI]. Most of that loss is drones that crashed (Fig.~\ref{fig:snap} shows one 8-drone flight): \CrashPlainLibVIII\% of drones at 8 and \CrashPlainLibXVI\% at 16. Capping the push at one drone weight leaves a small gap up to 8 drones (\GapPlainCapVIII) and a larger one at 16 (\GapPlainCapXVI), where most of the loss is drones still flying but short of their goal rather than crashes (\CrashPlainCapXVI\% crashed). The small losses with no downwash and with the measured version at 12 and 16 drones (\GapPlainNoXII\ and \GapPlainMeaXII\ at 12) are crashes, mostly after contact (Section~\ref{sec:crashes}). Domain randomisation leaves this picture unchanged (Fig.~\ref{fig:size}, right). The stricter score, which also fails a drone that touches another, makes most gaps slightly larger but changes none of this (Table~\ref{tab:nc}): with the measured downwash the gap stays within \RNcMaxMea\ points of zero, with no downwash it reaches \RNcPlainNoXII\ at 12 drones, and under the shipped formula it is \RNcPlainLibXVI\ at 16.
+
+\input{tables/nc.tex}
+
+So whether one concludes that ``the gap grows with swarm size'' depends first on the downwash model. With the one shipped in the simulator, a study stopping at 8 drones would report a steep, steady rise; with a version matched to measurement there is no rise to report, at least with the simulator's generous thrust.
+
+\input{res_sweep.tex}
+
+\input{tables/all.tex}
+
+\input{res_crowd.tex}
+
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{figures/fixed_spacing.pdf}
+\caption{Success gap with the circle fixed at 0.75\,m (grey) and with the circle grown so neighbours start as far apart as at 8 drones (colour), 5 seeds. The two agree at 8 drones by construction. Note the different vertical scales.}
+\label{fig:fixed}
+\end{figure*}
+
+\input{res_train.tex}
+
+\input{tables/train.tex}
+
+\input{tables/measures.tex}
+
+\input{res_crash.tex}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{figures/snapshots_swap8.pdf}
+\caption{One 8-drone swap (seed 0, a layout whose crash count is typical for this policy), seen from above. Dots: starts; squares: ends; crosses: crashes; open circles: goals. The same policy and layout in the training simulator, the test simulator with capped downwash, and with the library formula.}
+\label{fig:snap}
+\end{figure*}
+
+\subsection{Smaller policies and other tasks}
+\label{sec:more}
+\input{more.tex}

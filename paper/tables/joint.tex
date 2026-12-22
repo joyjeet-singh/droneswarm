@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small
+\caption{Crashes at 16 drones (5 seeds, 20 layouts each) by cause, and how many happen again when the crashed drone's own commands are replayed on a lone drone (in brackets). Contact: another drone within 0.15\,m in the 2\,s before; push: no contact and at least 0.25 drone weights from above, from overhead or from a near-level drone (under 5\,cm higher and over 15\,cm away); other: neither. Last column: drones that did not crash and crashed when replayed alone.}
+\label{tab:joint}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}\toprule
+test & crashes (alone) & contact & overhead & near-level & other & survivors \\\midrule
+none & 43 (17) & 27 (1) & 0 (0) & 0 (0) & 16 (16) & 0 of 1557 \\
+measured & 20 (16) & 4 (0) & 1 (1) & 0 (0) & 15 (15) & 0 of 1580 \\
+library, as shipped & 547 (5) & 19 (0) & 141 (3) & 317 (0) & 70 (2) & 1 of 1053 \\
+thrust 1.4, none & 190 (132) & 84 (30) & 0 (0) & 0 (0) & 106 (102) & 0 of 1410 \\
+thrust 1.4, measured & 270 (100) & 104 (18) & 70 (19) & 6 (1) & 90 (62) & 11 of 1330 \\
+\bottomrule\end{tabular}}
+\end{table}

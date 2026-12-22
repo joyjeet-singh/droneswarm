@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\caption{Gaps in two more measures (test minus training simulator), plain training, 5 seeds: collisions per drone per minute and time to reach within 0.2\,m of the goal (s; a crashed or late drone counts as the full episode).}
+\label{tab:measures}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+measure, test & 4 & 8 & 12 & 16 \\\midrule
+collisions, none & $+$0.00 & $+$0.09 & $+$0.53 & $+$0.45 \\
+collisions, measured & $+$0.00 & $+$0.00 & $+$0.16 & $+$0.10 \\
+collisions, library & $+$0.00 & $+$0.23 & $+$0.06 & $+$0.21 \\
+\midrule
+time to goal, none & $+$0.01 & $+$0.03 & $+$0.26 & $+$0.15 \\
+time to goal, measured & $+$0.01 & $+$0.03 & $+$0.14 & $+$0.08 \\
+time to goal, library & $+$0.25 & $+$2.36 & $+$2.68 & $+$2.34 \\
+\bottomrule\end{tabular}}
+\end{table}

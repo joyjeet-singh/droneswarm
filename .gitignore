@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.log
+runs*/
+pilot/
+results/v1_no_smoothness_penalty/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.pdf
+paper/*.tar.gz
+.DS_Store

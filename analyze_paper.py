@@ -1,0 +1,237 @@
+"""Tables for the paper: the size study under all four downwash versions, and the two ablations.
+
+Reads every matched-size score (policy trained and tested at the same swarm size) from
+  runs/n*_plain_s*/eval.json and eval_measured.json   standard layout, plain training
+  runs/n*_dr_s*/...                                     standard layout, domain randomisation
+  runs_dw/n*_dwtrain_s*/eval.json                       trained with measured downwash
+  runs_fixed/n*_fixed_s*/eval.json                      spacing between drones held fixed
+Writes results/paper.md and results/paper.json.
+
+Gap = PyBullet score minus training-simulator score on the same layout. A dwtrain policy's
+training-simulator score includes the measured downwash, as it was trained with it.
+95% intervals resample seeds, then layouts within each seed.
+"""
+import glob, json, os, re
+import numpy as np
+
+CONDS = ["no_downwash", "capped_downwash", "measured_downwash", "library_downwash"]
+EXTRA = ["fitted_downwash", "dw_k020", "dw_k035", "dw_k060", "dw_k100", "lowthrust_no", "lowthrust_measured",
+         "lowthrust_library", "thrust_17_no", "thrust_20_no", "thrust_26_no", "thrust_17_measured", "thrust_20_measured",
+         "thrust_26_measured", "no_downwash_af", "lowthrust_no_af", "lowthrust_measured_af", "spreading_wake"]
+ALL = CONDS + EXTRA
+METRICS = ["success", "crashed", "coll", "final_dist", "t_goal"]
+rng = np.random.default_rng(0)
+
+
+def load():
+    """{(group, n, seed): {'simple': {metric: [..]}, cond: {metric: [..]}}} at the matched size only."""
+    pats = [("plain", "runs/n*_plain_s*"), ("dr", "runs/n*_dr_s*"),
+            ("dwtrain", "runs_dw/n*_dwtrain_s*"), ("fixed", "runs_fixed/n*_fixed_s*"),
+            ("blocks", "runs_blocks/n*_blocks_s*"), ("fast", "runs_fast/n*_fast_s*"),
+            ("dwrand", "runs_dwrand/n*_dwrand_s*")]
+    D = {}
+    for group, pat in pats:
+        for d in sorted(glob.glob(pat)):
+            if not os.path.isdir(d):
+                continue
+            m = re.search(r"n(\d+)_\w+_s(\d+)$", d)
+            n, seed = int(m.group(1)), int(m.group(2))
+            files = [f for f in (f"{d}/eval.json", f"{d}/eval_measured.json") + tuple(sorted(glob.glob(f"{d}/eval_v2_*.json"))) + (f"{d}/eval_v4.json",)
+                     if os.path.exists(f)]
+            if not files:
+                continue
+            rec = {}
+            for f in files:
+                for r in json.load(open(f))["results"]:
+                    if r["n"] != n:
+                        continue
+                    ep = r["episode"]
+                    if ("simple", ep) not in rec or "t_goal" in r["simple"]:
+                        rec[("simple", ep)] = r["simple"]
+                    for c, v in r["pybullet"].items():
+                        rec[(c, ep)] = v
+            eps = sorted({ep for (_, ep) in rec})
+            out = {}
+            for src in ["simple"] + ALL:
+                if all((src, e) in rec for e in eps):
+                    out[src] = {k: np.array([rec[(src, e)][k] for e in eps], float) for k in METRICS
+                                if all(k in rec[(src, e)] for e in eps)}
+            D[(group, n, seed)] = out
+    return D
+
+
+def boot(per_seed, B=4000):
+    seeds = [np.asarray(x, float) for x in per_seed]
+    if not seeds:
+        return [float("nan")] * 2
+    per = np.stack([s[rng.integers(0, len(s), (B, len(s)))].mean(1) for s in seeds], 1)
+    pick = rng.integers(0, len(seeds), (B, len(seeds)))
+    ms = np.take_along_axis(per, pick, 1).mean(1)
+    return [float(np.percentile(ms, 2.5)), float(np.percentile(ms, 97.5))]
+
+
+def cell(D, group, n, cond, k, what="gap"):
+    """Per-seed episode arrays for a quantity: gap, pybullet value, or simple value."""
+    arrs, seeds = [], []
+    for (g, nn, s), rec in sorted(D.items()):
+        if g != group or nn != n or cond not in rec or "simple" not in rec:
+            continue
+        if k not in rec[cond] or k not in rec["simple"]:
+            continue
+        b, a = rec[cond][k], rec["simple"][k]
+        arrs.append({"gap": b - a, "pybullet": b, "simple": a}[what]); seeds.append(s)
+    if not arrs:
+        return None
+    ps = [float(x.mean()) for x in arrs]
+    return dict(mean=float(np.mean(ps)), per_seed=ps, seeds=seeds, ci95=boot(arrs))
+
+
+def slopes(D, group, cond, k, sizes):
+    """Straight-line fit of the gap against size, one per seed, plus the fit to the seed means."""
+    by = {}
+    for n in sizes:
+        c = cell(D, group, n, cond, k)
+        if c:
+            for s, v in zip(c["seeds"], c["per_seed"]):
+                by.setdefault(s, []).append((n, v))
+    per = {s: float(np.polyfit(*zip(*v), 1)[0]) for s, v in by.items() if len(v) >= 3}
+    return per
+
+
+def pct(x):
+    return f"{100*x:+.1f}"
+
+
+def main():
+    D = load()
+    os.makedirs("results", exist_ok=True)
+    J = {"size_study": {}, "dwtrain": {}, "fixed": {}, "counts": {}}
+    L = ["# Paper tables (generated by analyze_paper.py)\n",
+         "Success = share of drones at their goal and not crashed. Gap = PyBullet minus training simulator, "
+         "in percentage points. Brackets: 95% interval over seeds then layouts.\n"]
+    for g in ["plain", "dr", "dwtrain", "fixed"]:
+        J["counts"][g] = {str(n): sorted(s for (gg, nn, s) in D if gg == g and nn == n)
+                          for n in sorted({nn for (gg, nn, _) in D if gg == g})}
+    L.append(f"Policies per group and size (seeds): {json.dumps(J['counts'])}\n")
+
+    sizes_all = [2, 4, 6, 8, 12, 16]
+    for mode in ["plain", "dr"]:
+        L.append(f"\n## Size study, {mode} training, success gap\n")
+        L.append("| drones | seeds | " + " | ".join(CONDS) + " |\n|---|---|" + "---|" * len(CONDS))
+        for n in sizes_all:
+            row, ns = [], 0
+            for c in CONDS:
+                x = cell(D, mode, n, c, "success")
+                J["size_study"].setdefault(mode, {}).setdefault(c, {})[n] = x
+                if x:
+                    ns = max(ns, len(x["seeds"]))
+                    row.append(f"{pct(x['mean'])} [{pct(x['ci95'][0])}, {pct(x['ci95'][1])}]")
+                else:
+                    row.append("n/a")
+            L.append(f"| {n} | {ns} | " + " | ".join(row) + " |")
+        L.append("\nCrashed share in PyBullet:\n\n| drones | " + " | ".join(CONDS) + " |\n|---|" + "---|" * len(CONDS))
+        for n in sizes_all:
+            row = []
+            for c in CONDS:
+                x = cell(D, mode, n, c, "crashed", "pybullet")
+                J["size_study"].setdefault(mode + "_crashed", {}).setdefault(c, {})[n] = x
+                row.append(f"{100*x['mean']:.1f}%" if x else "n/a")
+            L.append(f"| {n} | " + " | ".join(row) + " |")
+        for c in CONDS:
+            for lo, hi in [(2, 8), (2, 16)]:
+                sl = slopes(D, mode, c, "success", [n for n in sizes_all if lo <= n <= hi])
+                J["size_study"].setdefault(mode + "_slopes", {}).setdefault(c, {})[f"{lo}-{hi}"] = sl
+                if sl:
+                    L.append(f"\n{c}, {lo} to {hi} drones: success-gap change per extra drone, per seed: "
+                             + ", ".join(f"s{s} {100*v:+.2f}" for s, v in sl.items())
+                             + f" (mean {100*np.mean(list(sl.values())):+.2f} points)")
+
+    L.append("\n## Ablation 1: trained with measured downwash vs plain training\n")
+    L.append("PyBullet success (absolute) and gap, all seeds.\n")
+    L.append("| drones | condition | plain success | dw-trained success | plain gap | dw-trained gap |\n|---|---|---|---|---|---|")
+    for n in [2, 4, 8, 12, 16]:
+        for c in CONDS:
+            Dp = D
+            p, q = cell(Dp, "plain", n, c, "success", "pybullet"), cell(D, "dwtrain", n, c, "success", "pybullet")
+            pg, qg = cell(Dp, "plain", n, c, "success"), cell(D, "dwtrain", n, c, "success")
+            J["dwtrain"].setdefault(c, {})[n] = dict(plain=p, dwtrain=q, plain_gap=pg, dwtrain_gap=qg)
+            if p and q:
+                L.append(f"| {n} | {c} | {100*p['mean']:.1f}% | {100*q['mean']:.1f}% "
+                         f"[{100*q['ci95'][0]:.1f}, {100*q['ci95'][1]:.1f}] | {pct(pg['mean'])} | {pct(qg['mean'])} |")
+        q = cell(D, "dwtrain", n, "measured_downwash", "success", "simple")
+        if q:
+            L.append(f"| {n} | training sim with downwash | | {100*q['mean']:.1f}% | | |")
+
+    L.append("\n## Ablation 2: spacing held fixed (circle grows with the swarm) vs standard circle\n")
+    L.append("Standard circle radius 0.75 m at every size; fixed spacing radius 0.75*n/8 m, equal at 8 drones. "
+             "All seeds.\n")
+    L.append("| drones | condition | standard gap | fixed-spacing gap |\n|---|---|---|---|")
+    Dp = D
+    for n in [4, 8, 12, 16]:
+        for c in CONDS:
+            a = cell(Dp, "plain", n, c, "success")
+            b = cell(Dp, "plain" if n == 8 else "fixed", n, c, "success")
+            J["fixed"].setdefault(c, {})[n] = dict(standard=a, fixed=b)
+            if a and b:
+                L.append(f"| {n} | {c} | {pct(a['mean'])} [{pct(a['ci95'][0])}, {pct(a['ci95'][1])}] | "
+                         f"{pct(b['mean'])} [{pct(b['ci95'][0])}, {pct(b['ci95'][1])}] |")
+    # ---- review additions (20 Dec) ----
+    J["sweep"] = {c: {n: cell(D, "plain", n, c, "success") for n in sizes_all} for c in ALL}
+    J["plain_abs"] = {c: {n: cell(D, "plain", n, c, "success", "pybullet") for n in sizes_all} for c in ALL}
+    J["sweep_crashed"] = {c: {n: cell(D, "plain", n, c, "crashed", "pybullet") for n in sizes_all} for c in ALL}
+    L.append("\n## Every test condition, plain training, success gap (points)\n")
+    L.append("| condition | " + " | ".join(str(n) for n in sizes_all) + " |\n|---|" + "---|" * len(sizes_all))
+    for c in ALL:
+        L.append(f"| {c} | " + " | ".join(pct(J['sweep'][c][n]['mean']) if J['sweep'][c][n] else "n/a" for n in sizes_all) + " |")
+    # other measures, plain
+    J["measures"] = {}
+    for k in ["coll", "final_dist", "t_goal"]:
+        J["measures"][k] = {c: {n: cell(D, "plain", n, c, k) for n in sizes_all} for c in ALL}
+        L.append(f"\n### gap in {k} (test minus training), plain\n")
+        L.append("| condition | " + " | ".join(str(n) for n in sizes_all) + " |\n|---|" + "---|" * len(sizes_all))
+        for c in CONDS + ["fitted_downwash"]:
+            L.append(f"| {c} | " + " | ".join(f"{J['measures'][k][c][n]['mean']:.3f}" if J['measures'][k][c][n] else "n/a"
+                                              for n in sizes_all) + " |")
+    # piecewise slopes with bootstrap over seeds
+    J["piecewise"] = {}
+    for c in ALL:
+        for lo, hi in [(2, 8), (8, 16)]:
+            sl = slopes(D, "plain", c, "success", [n for n in sizes_all if lo <= n <= hi])
+            if sl:
+                v = np.array(list(sl.values()))
+                bs = rng.choice(v, (4000, len(v))).mean(1)
+                J["piecewise"].setdefault(c, {})[f"{lo}-{hi}"] = dict(mean=float(v.mean()), per_seed=v.tolist(),
+                                                                      ci95=[float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))])
+    # new groups: blocks, fast, dwrand
+    for g, ns in [("blocks", [4, 8, 16, 32]), ("fast", [2, 4, 8, 16]), ("dwrand", [2, 4, 8, 12, 16]), ("dwtrain", [2, 4, 8, 12, 16]),
+                  ("dr", sizes_all), ("fixed", [4, 12, 16])]:
+        GC = CONDS + ["lowthrust_no", "lowthrust_measured"]
+        J.setdefault("groups", {})[g] = {c: {n: cell(D, g, n, c, "success") for n in ns} for c in GC}
+        J["groups"][g + "_abs"] = {c: {n: cell(D, g, n, c, "success", "pybullet") for n in ns} for c in GC}
+        J["groups"][g + "_train"] = {n: cell(D, g, n, "no_downwash", "success", "simple") for n in ns}
+        J["groups"][g + "_crashed"] = {c: {n: cell(D, g, n, c, "crashed", "pybullet") for n in ns} for c in GC}
+        L.append(f"\n## {g}: success gap by condition\n")
+        L.append("| drones | " + " | ".join(GC) + " | train-sim success |\n|---|" + "---|" * (len(GC) + 1))
+        for n in ns:
+            row = [pct(J['groups'][g][c][n]['mean']) + f" ({len(J['groups'][g][c][n]['seeds'])})" if J['groups'][g][c][n] else "n/a" for c in GC]
+            tr = J["groups"][g + "_train"][n]
+            L.append(f"| {n} | " + " | ".join(row) + f" | {100*tr['mean']:.1f} |" if tr else f"| {n} | " + " | ".join(row) + " | n/a |")
+    # crash causes
+    J["crash_causes"] = {}
+    for f in sorted(glob.glob("runs/n*_plain_s*/crashes_*.json")):
+        d = json.load(open(f)); c = d["condition"]; n = d["n"]
+        agg = J["crash_causes"].setdefault(c, {}).setdefault(str(n), {"contact": 0, "overhead": 0, "near_level": 0, "other": 0, "policies": 0})
+        for k, v in d["counts"].items():
+            agg[k] += v
+        agg["policies"] += 1
+    L.append("\n## Crash causes, plain policies (all seeds with a file), 20 layouts each\n")
+    for c, byn in J["crash_causes"].items():
+        for n, v in byn.items():
+            L.append(f"- {c}, {n} drones: {v}")
+    open("results/paper.md", "w").write("\n".join(L) + "\n")
+    json.dump(J, open("results/paper.json", "w"), indent=1, default=lambda o: None)
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()

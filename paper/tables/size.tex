@@ -1,0 +1,15 @@
+\begin{table*}[t]\centering\small
+\caption{Success gap (test minus training simulator, percentage points) at the training size, plain training. Brackets: 95\% bootstrap interval over seeds, then layouts. Last row: mean slope of a per-seed straight-line fit, points per extra drone, 2 to 16 drones.}
+\label{tab:size}
+\begin{tabular}{rrllll}\toprule
+drones & seeds & no downwash & capped & measured & library \\\midrule
+2 & 5 & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & $-$1.0 [$-$3.5, 0.0] \\
+4 & 5 & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] & $-$3.5 [$-$6.8, $-$1.0] \\
+6 & 5 & 0.0 [0.0, 0.0] & $-$0.7 [$-$2.0, 0.0] & 0.0 [0.0, 0.0] & $-$17.5 [$-$26.7, $-$9.3] \\
+8 & 5 & $-$0.1 [$-$0.8, 0.0] & $-$0.9 [$-$2.2, 0.0] & $-$0.1 [$-$0.8, 0.0] & $-$35.6 [$-$41.5, $-$30.2] \\
+12 & 5 & $-$4.2 [$-$7.8, $-$1.2] & $-$4.7 [$-$9.3, $-$0.7] & $-$2.3 [$-$4.8, $-$0.2] & $-$41.8 [$-$50.7, $-$31.8] \\
+16 & 5 & $-$2.8 [$-$6.5, $-$0.4] & $-$9.9 [$-$13.9, $-$6.2] & $-$1.2 [$-$3.9, 0.0] & $-$41.2 [$-$46.9, $-$36.4] \\
+\midrule
+slope & & $-$0.29 & $-$0.71 & $-$0.14 & $-$3.25 \\
+\bottomrule\end{tabular}
+\end{table*}

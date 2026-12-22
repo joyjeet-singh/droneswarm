@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Simulator-to-Simulator Gap of Learned Quadrotor Swarms"
+authors:
+  - family-names: Singh
+    given-names: Joyjeet
+    orcid: "https://orcid.org/0009-0005-1512-7439"
+license: MIT
+repository-code: "https://github.com/joyjeet-singh/droneswarm"

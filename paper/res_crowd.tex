@@ -1,0 +1,21 @@
+\subsection{Size or crowding?}
+\label{sec:spacing}
+On a fixed circle, more drones also means less room: close encounters per drone in the training simulator rise from \REncCircleII\ at 2 drones to \REncCircleXVI\ at 16. We separate size from crowding in three ways (Figs.~\ref{fig:fixed} and~\ref{fig:blocks}, Table~\ref{tab:cross}).
+
+\paragraph{Fixed start spacing.} We retrained at 4, 12 and 16 drones with the circle grown in proportion to the swarm (radius $0.75\,N/8$\,m), so that neighbours start as far apart as 8 drones do on the standard circle. The capped version's loss at 16 drones disappears (\StdCapXVI\ on the standard circle, \FixCapXVI\ with fixed spacing), and so does its loss at 12 (\StdCapXII\ to \FixCapXII). Under the shipped formula the gap is already \FixLibIV\ at 4 drones packed as closely as 8, against \StdLibIV\ on the roomy standard circle, and it rises by \RiseFixLibFourSixteen\ points from 4 to 16 drones, against \RiseStdLibFourSixteen\ on the standard circle. Fixed start spacing does not fix crowding completely, though: every path still crosses the centre, so more drones still meet there at once (\REncFixedXVI\ encounters per drone at 16, almost as many as on the standard circle).
+
+\paragraph{Constant crowding.} The blocks layout removes that too. Drones fly in blocks of four, each block a diagonal swap on a 0.6\,m square, with blocks 1.2\,m apart; adding drones adds blocks, so every crossing has the same four drones, and encounters per drone stay between \REncBlocksMin\ and \REncBlocksMax\ at every size. Up to 32 drones, the gap stays roughly flat under every version: with no downwash it is \GBlocksNoIV, \GBlocksNoVIII, \GBlocksNoXVI\ and \GBlocksNoXXXII\ points at 4, 8, 16 and 32 drones, under the measured version \GBlocksMeaIV\ to \GBlocksMeaXXXII, and under the shipped formula \GBlocksLibIV, \GBlocksLibVIII, \GBlocksLibXVI\ and \GBlocksLibXXXII, a rise between 4 and 8 drones and none after. \BlocksLowSentence
+
+\paragraph{One policy at several sizes.} Each size so far had its own policies, so a policy that is simply worse at 16 drones would also look like growth. Flying the 16-drone policies at every smaller size rules this out (Table~\ref{tab:cross}): under the shipped formula the same policies have a gap of \RXLibII, \RXLibIV, \RXLibVIII\ and \RXLibXII\ points at 2, 4, 8 and 12 drones, and \GapPlainLibXVI\ at 16. Under the measured version they stay within 2 points at every size. With low thrust the 16-drone policies have a gap of \RXLowNoII\ points even at 2 drones, where policies trained at that size have none, which fits the manoeuvre explanation of Section~\ref{sec:thrust}: they learned to dodge hard.
+
+\paragraph{Encounters, not drone count.} Fig.~\ref{fig:blocks} (right) plots every layout and size against close encounters per drone. Across all \RRankPolicies\ policies, encounters rank the shipped formula's losses better than drone count does (rank correlation \RRankLibEnc\ [\RRankLibEncCI] against \RRankLibDrones\ [\RRankLibDronesCI]), but layouts with the same encounter count still differ by up to \REncSpreadLib\ points, so encounters within 0.3\,m are only a rough measure of the crowding that matters. With no downwash the same holds more weakly (\RRankNoEnc\ against \RRankNoDrones); with the measured version the gap is near zero almost everywhere and neither measure ranks it better (\RRankMeaEnc\ against \RRankMeaDrones).
+
+So in our settings the number of drones matters almost only through how many of them meet at one place; with four drones at every crossing, a swarm of 32 transfers as well as a swarm of 8.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{figures/crowding.pdf}
+\caption{Left: success gap in the blocks layout, where crowding at each crossing stays the same as the swarm grows, 4 to 32 drones; plain training, 5 seeds; bands are 95\% intervals. Right: mean success gap against close encounters per drone (within 0.3\,m, counted in the training simulator) for every layout and size; filled circles, standard circle; open squares, fixed start spacing; open triangles, blocks.}
+\label{fig:blocks}
+\end{figure*}
+
+\input{tables/cross.tex}

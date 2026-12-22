@@ -1,0 +1,201 @@
+\begin{thebibliography}{24}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Rivi{\`e}re et~al.(2020)Rivi{\`e}re, H{\"o}nig, Yue, and
+  Chung]{riviere2020glas}
+Benjamin Rivi{\`e}re, Wolfgang H{\"o}nig, Yisong Yue, and Soon-Jo Chung.
+\newblock {GLAS}: Global-to-local safe autonomy synthesis for multi-robot
+  motion planning with end-to-end learning.
+\newblock \emph{IEEE Robotics and Automation Letters}, 2020.
+\newblock \doi{10.1109/LRA.2020.2994035}.
+\newblock arXiv:2002.11807.
+
+\bibitem[Batra et~al.(2021)Batra, Huang, Petrenko, Kumar, Molchanov, and
+  Sukhatme]{batra2021decentralized}
+Sumeet Batra, Zhehui Huang, Aleksei Petrenko, Tushar Kumar, Artem Molchanov,
+  and Gaurav~S. Sukhatme.
+\newblock Decentralized control of quadrotor swarms with end-to-end deep
+  reinforcement learning.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, volume 164 of
+  \emph{PMLR}, 2021.
+\newblock arXiv:2109.07735.
+
+\bibitem[Ourari et~al.(2022)Ourari, Cui, Elshamanhory, and
+  Koeppl]{ourari2022nearest}
+Ramzi Ourari, Kai Cui, Ahmed Elshamanhory, and Heinz Koeppl.
+\newblock Nearest-neighbor-based collision avoidance for quadrotors via
+  reinforcement learning.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2022.
+\newblock \doi{10.1109/ICRA46639.2022.9812221}.
+\newblock arXiv:2104.14912.
+
+\bibitem[Huang et~al.(2024)Huang, Yang, Krupani, {\c{S}}enba{\c{s}}lar, Batra,
+  and Sukhatme]{huang2024collision}
+Zhehui Huang, Zhaojing Yang, Rahul Krupani, Bask{\i}n {\c{S}}enba{\c{s}}lar,
+  Sumeet Batra, and Gaurav~S. Sukhatme.
+\newblock Collision avoidance and navigation for a quadrotor swarm using
+  end-to-end deep reinforcement learning.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2024.
+\newblock \doi{10.1109/ICRA57147.2024.10611499}.
+\newblock arXiv:2309.13285.
+
+\bibitem[Geles et~al.(2026)Geles, Bauersfeld, Wulfmeier, and
+  Scaramuzza]{geles2026superhuman}
+Ismail Geles, Leonard Bauersfeld, Markus Wulfmeier, and Davide Scaramuzza.
+\newblock Superhuman safe and agile racing through multi-agent reinforcement
+  learning.
+\newblock arXiv:2605.22748, 2026.
+
+\bibitem[Tang et~al.(2026)Tang, Chen, Cui, An, Chen, et~al.]{tang2026agilepe}
+Wenhao Tang, Tianyang Chen, Zhejun Cui, Boyuan An, Jiayu Chen, et~al.
+\newblock {AgilePE}: Autonomous {UAV} pursuit-evasion via self-play
+  reinforcement learning.
+\newblock arXiv:2608.14135, 2026.
+
+\bibitem[Chiu et~al.(2025)Chiu, Huang, Ge, and Sukhatme]{chiu2025learn}
+Darren Chiu, Zhehui Huang, Ruohai Ge, and Gaurav~S. Sukhatme.
+\newblock {LEARN}: Learning end-to-end aerial resource-constrained multi-robot
+  navigation.
+\newblock \emph{arXiv:2511.17765}, 2025.
+
+\bibitem[Kadian et~al.(2020)Kadian, Truong, Gokaslan, Clegg, Wijmans, Lee,
+  Savva, Chernova, and Batra]{kadian2020sim2real}
+Abhishek Kadian, Joanne Truong, Aaron Gokaslan, Alexander Clegg, Erik Wijmans,
+  Stefan Lee, Manolis Savva, Sonia Chernova, and Dhruv Batra.
+\newblock Sim2real predictivity: Does evaluation in simulation predict
+  real-world performance?
+\newblock \emph{IEEE Robotics and Automation Letters}, 2020.
+\newblock \doi{10.1109/LRA.2020.3013848}.
+\newblock arXiv:1912.06321.
+
+\bibitem[Shi et~al.(2020)Shi, H{\"o}nig, Yue, and Chung]{shi2020neuralswarm}
+Guanya Shi, Wolfgang H{\"o}nig, Yisong Yue, and Soon-Jo Chung.
+\newblock Neural-swarm: Decentralized close-proximity multirotor control using
+  learned interactions.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2020.
+\newblock \doi{10.1109/ICRA40945.2020.9196800}.
+\newblock arXiv:2003.02992.
+
+\bibitem[Panerati et~al.(2021)Panerati, Zheng, Zhou, Xu, Prorok, and
+  Schoellig]{panerati2021learning}
+Jacopo Panerati, Hehui Zheng, SiQi Zhou, James Xu, Amanda Prorok, and Angela~P.
+  Schoellig.
+\newblock Learning to fly: a gym environment with pybullet physics for
+  reinforcement learning of multi-agent quadcopter control.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2021.
+\newblock \doi{10.1109/IROS51168.2021.9635857}.
+\newblock arXiv:2103.02142.
+
+\bibitem[Huang et~al.(2023)Huang, Batra, Chen, Krupani, Kumar,
+  et~al.]{huang2023quadswarm}
+Zhehui Huang, Sumeet Batra, Tao Chen, Rahul Krupani, Tushar Kumar, et~al.
+\newblock Quadswarm: A modular multi-quadrotor simulator for deep reinforcement
+  learning with direct thrust control.
+\newblock arXiv:2306.09537, 2023.
+
+\bibitem[Molchanov et~al.(2019)Molchanov, Chen, H{\"o}nig, Preiss, Ayanian, and
+  Sukhatme]{molchanov2019sim}
+Artem Molchanov, Tao Chen, Wolfgang H{\"o}nig, James~A. Preiss, Nora Ayanian,
+  and Gaurav~S. Sukhatme.
+\newblock Sim-to-(multi)-real: Transfer of low-level robust control policies to
+  multiple quadrotors.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2019.
+\newblock \doi{10.1109/IROS40897.2019.8967695}.
+
+\bibitem[Choi et~al.(2026)Choi, So, Zhang, Taylor, and Fan]{choi2026payload}
+Jaeyoun Choi, Oswin So, Songyuan Zhang, Cooper Taylor, and Chuchu Fan.
+\newblock Safe and scalable multi-drone payload transport via {CBF}-based
+  reinforcement learning with zero-shot sim-to-real transfer.
+\newblock \emph{IEEE Robotics and Automation Letters}, 2026.
+\newblock arXiv:2607.20665.
+
+\bibitem[Shi et~al.(2021)Shi, H{\"o}nig, Shi, Yue, and
+  Chung]{shi2021neuralswarm2}
+Guanya Shi, Wolfgang H{\"o}nig, Xichen Shi, Yisong Yue, and Soon-Jo Chung.
+\newblock Neural-swarm2: Planning and control of heterogeneous multirotor
+  swarms using learned interactions.
+\newblock \emph{IEEE Transactions on Robotics}, 2021.
+\newblock \doi{10.1109/TRO.2021.3098436}.
+\newblock arXiv:2012.05457.
+
+\bibitem[Kiran et~al.(2025)Kiran, Ayanian, and Breuer]{kiran2025downwash}
+Anoop Kiran, Nora Ayanian, and Kenneth Breuer.
+\newblock Influence of static and dynamic downwash interactions on
+  multi-quadrotor systems.
+\newblock arXiv:2507.09463, 2025.
+
+\bibitem[Gielis et~al.(2023)Gielis, Shankar, Kortvelesy, and
+  Prorok]{gielis2023aggregate}
+Jennifer Gielis, Ajay Shankar, Ryan Kortvelesy, and Amanda Prorok.
+\newblock Modeling aggregate downwash forces for dense multirotor flight.
+\newblock arXiv:2312.03488, 2023.
+
+\bibitem[Tobin et~al.(2017)Tobin, Fong, Ray, Schneider, Zaremba, and
+  Abbeel]{tobin2017domain}
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and
+  Pieter Abbeel.
+\newblock Domain randomization for transferring deep neural networks from
+  simulation to the real world.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2017.
+\newblock \doi{10.1109/IROS.2017.8202133}.
+
+\bibitem[Peng et~al.(2018)Peng, Andrychowicz, Zaremba, and Abbeel]{peng2018sim}
+Xue~Bin Peng, Marcin Andrychowicz, Wojciech Zaremba, and Pieter Abbeel.
+\newblock Sim-to-real transfer of robotic control with dynamics randomization.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2018.
+\newblock \doi{10.1109/ICRA.2018.8460528}.
+
+\bibitem[Li et~al.(2016)Li, Liu, Wang, Zhang, and Yan]{li2016ternary}
+Fengfu Li, Bin Liu, Xiaoxing Wang, Bo~Zhang, and Junchi Yan.
+\newblock Ternary weight networks.
+\newblock arXiv:1605.04711, 2016.
+
+\bibitem[Bengio et~al.(2013)Bengio, L{\'e}onard, and
+  Courville]{bengio2013estimating}
+Yoshua Bengio, Nicholas L{\'e}onard, and Aaron Courville.
+\newblock Estimating or propagating gradients through stochastic neurons for
+  conditional computation.
+\newblock arXiv:1308.3432, 2013.
+
+\bibitem[Zaheer et~al.(2017)Zaheer, Kottur, Ravanbakhsh, P{\'o}czos,
+  Salakhutdinov, and Smola]{zaheer2017deepsets}
+Manzil Zaheer, Satwik Kottur, Siamak Ravanbakhsh, Barnab{\'a}s P{\'o}czos,
+  Ruslan Salakhutdinov, and Alexander Smola.
+\newblock Deep sets.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017.
+\newblock arXiv:1703.06114.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017ppo}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock arXiv:1707.06347, 2017.
+
+\bibitem[{Bitcraze AB}({\natexlab{a}})]{bitcraze2021datasheet}
+{Bitcraze AB}.
+\newblock Crazyflie 2.1 datasheet.
+\newblock
+  \url{https://www.bitcraze.io/documentation/hardware/crazyflie_2_1/crazyflie_2_1-datasheet.pdf},
+  {\natexlab{a}}.
+\newblock Takeoff weight 29\,g; maximum recommended payload 15\,g.
+
+\bibitem[{Bitcraze AB}({\natexlab{b}})]{bitcraze2023capping}
+{Bitcraze AB}.
+\newblock Crazyflie firmware pull request 1147: prioritise attitude over thrust
+  when motors saturate.
+\newblock \url{https://github.com/bitcraze/crazyflie-firmware/pull/1147},
+  {\natexlab{b}}.
+
+\end{thebibliography}

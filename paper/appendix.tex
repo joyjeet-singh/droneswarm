@@ -1,0 +1,17 @@
+\section{Single flights and the hover-under check}
+\label{app:crashes}
+Under the shipped formula, single flights are not exactly repeatable between processes: when the same 20 layouts were flown twice, 7 ended differently, while the mean share of drones crashed moved only from 35.0\% to 34.9\%. We therefore report means over layouts and seeds, never single flights.
+
+To compare the downwash versions with the measurements directly, we told one drone to hover 30\,cm under another for 3\,s in the test simulator. Under the shipped formula the lower drone is driven from 1.0\,m to \HoverLibThirty\,m; under the measured version it drifts down to \HoverMeaThirty\,m. Part of that drift is our interface: the policy sends velocity commands, so the controller holds the commanded vertical speed rather than a height, and a steady push makes the drone sink slowly instead of being corrected. Real Crazyflies have hovered in this arrangement~\cite{shi2020neuralswarm}.
+
+\section{Smaller policies}
+\label{app:quant}
+\input{tables/quant.tex}
+
+\section{Three more tasks}
+\label{app:tasks}
+\input{tables/tasks.tex}
+
+\section{Reproducing this paper}
+\label{app:repro}
+All code, run scripts and the analysis that produces every table, figure and number in this paper are at \url{https://github.com/joyjeet-singh/droneswarm}, with links there to the trained policies; \texttt{check\_hover\_under.py} reproduces the hover-under check. The \NTrainings\ trainings behind this paper took \TrainCoreHours\ core-hours in total (about \TrainMinutesEach\ minutes each on one core of a 2.1\,GHz cloud processor, no GPU); we ran four at a time. Everything runs in float32 on a processor, with PyTorch~2.2.2 and pybullet~3.2.7.
