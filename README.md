@@ -5,7 +5,8 @@ point-mass simulator and flown in gym-pybullet-drones at 2 to 32 drones, to meas
 on transfer grows with swarm size. Everything runs on an ordinary processor, no GPU needed.
 
 - **Trained policies, scores and flight recordings:** https://huggingface.co/Joyjeetsingh/droneswarm
-  (put the `policies/` folder from there next to this code to rescore or replot without retraining).
+  (copy the contents of its `policies/` folder, that is `runs/`, `runs_dw/` and the rest, next to this code
+  to rescore or replot without retraining).
 - **Paper source:** `paper/` (build with `latexmk -pdf paper.tex`).
 - **Licence:** MIT. gym-pybullet-drones, which this code drives, is also MIT.
 
